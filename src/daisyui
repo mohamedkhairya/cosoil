@@ -1,0 +1,235 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import axios from 'axios';
+import React, { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
+import * as z from "zod";
+
+const Register = () => {
+
+  const navigate = useNavigate()
+  const [isLoading, setIsLoading] = useState(false);
+
+const schema = z.object({
+
+    name: z.string()
+    .min(3, 'Name must be at least 3 characters')
+    .max(30, 'Name must be less than 30 characters'),
+
+    username: z.string().min(3 , 'Username must be at least 3 characters').max(30, 'Username must be less than 30 characters'),
+
+    email:z.email({message:'Invalid email address'}),
+
+    password:z.string()
+    .min(8, 'Password must be at least 8 characters')
+    .regex(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/, 'Password must be at least '),
+
+    rePassword:z.string()
+   
+    .regex(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/, 'rePassword must be at least '),
+
+    dateOfBirth:z.coerce.date()
+    .refine(function(value){
+      const currentYear = new Date().getFullYear();
+      const userYear = new Date(value).getFullYear();
+
+  if (currentYear - userYear >= 18) {
+    return true;
+      }
+
+  return false;
+    }, 'You must be at least 18 years old'),
+
+    gender:z.enum(['male', 'female']),
+
+}).refine(function(values){
+  if(values.password === values.rePassword){
+    return true
+  }
+  return false
+},"Password and Re-Password must be the same")
+
+
+
+
+
+const {handleSubmit, register,
+  formState:{errors , touchedFields}} =
+  useForm({
+  defaultValues:{ 
+    name:'',
+    username:'',
+    email:'',
+    password:'',
+    rePassword:'',
+    dateOfBirth:'',
+    gender:''
+
+  },
+  resolver:zodResolver(schema)
+   
+})
+
+
+
+async function signup (value){
+setIsLoading(true)
+try{
+   const {data}= await axios
+ .post('https://route-posts.routemisr.com/users/signup', value, {
+  headers:{
+    'Content-Type':'application/json'
+  }
+})
+
+  // console.log(data);
+  toast.success(data.message)
+  setIsLoading(false)
+  navigate('/login')
+
+}catch(error){
+  const message = error.response?.data?.error;
+
+  if(message?.includes("Username")) {
+    toast.error("This username is already taken");
+  } else if(message?.includes("Email")) {
+    toast.error("This email is already registered");
+  } else {
+    toast.error("Registration failed");
+  }
+  setIsLoading(false);
+}
+ 
+}
+
+
+
+  
+  return (
+   <>
+   <div className='flex justify-center  my-20 px-10 md:px-0'>  
+    <div className='w-full md:w-1/2 p-8 shadow-xl rounded-4xl shadow-cyan-400/10 '>
+    <h1 className='mb-16 text-center text-4xl font-bold shadow-xl shadow-cyan-400/10 p-6 rounded-3xl '>Register Form</h1>
+
+
+    <form onSubmit={handleSubmit(signup)} >
+
+      
+      {/* name */}
+    <input
+      id='name'
+      type="text"
+      placeholder="Name"
+      className="input input-primary w-full mb-4"
+      {...register('name')}
+    />
+    {
+      errors.name && touchedFields?.name && <p className='text-red-500 mb-4'>{errors.name.message}</p>
+    }
+      {/* username */}
+    <input
+      id='username'
+      type="text"
+      placeholder="Username"
+      className="input input-primary w-full mb-4"
+      {...register('username')}
+    />
+    {
+      errors.username && touchedFields?.username && <p className='text-red-500 mb-4'>{errors.username.message}</p>
+    }
+    
+     
+      {/* email */}
+    <input
+      id='email'
+      type="email"
+      placeholder="Email"
+      className="input input-primary w-full mb-4"
+      {...register('email')}
+    />
+     {
+      errors.email && touchedFields?.email && <p className='text-red-500 mb-4'>{errors.email.message}</p>
+    }
+
+      {/* password */}
+    <input
+      id='password' 
+      type="password"
+      placeholder="Password"
+      className="input input-primary w-full mb-4"
+       {...register('password')}
+    />
+    {
+      errors.password && touchedFields?.password && <p className='text-red-500 mb-4'>{errors.password.message}</p>
+    }
+
+      {/* rePassword */}
+    <input
+      id='rePassword'
+      type="password"
+      placeholder="Re-Password"
+      className="input input-primary w-full mb-4"
+        {...register('rePassword')}
+    />
+     {
+      errors.rePassword && touchedFields?.rePassword && <p className='text-red-500 mb-4'>{errors.rePassword.message}</p>
+    }
+      {/* date Of Birth */}
+    <input
+      id='dateOfBirth'
+      type="date"
+      placeholder="Date of Birth"
+      className="input input-primary w-full mb-4"
+       {...register('dateOfBirth')}
+    />
+     {
+      errors.dateOfBirth && touchedFields?.dateOfBirth && <p className='text-red-500 mb-4'>{errors.dateOfBirth.message}</p>
+    }
+
+    {/* gender */}
+    <div className='mb-4'>
+        <input
+        type="radio"
+        name="gender"
+        className="radio radio-primary"
+        id='male'
+        value={'male'}
+        {...register('gender')}
+        />
+        <label className='ms-1 me-10' htmlFor="male">  Male</label>
+        <input
+        type="radio"
+        name="gender"
+        className="radio
+        radio-primary"
+        id='female'
+        value={'female'}
+       {...register('gender')}
+          />
+        <label className='ms-1 me-10' htmlFor="female">  Female</label>
+
+    </div>
+ {
+      errors.gender && touchedFields?.gender && <p className='text-red-500 mb-4'>{errors.gender.message}</p>
+    }
+      {/* btn */}
+    <button type='submit' className="btn btn-primary w-full bg-">
+      {isLoading ? <i className="fas fa-spinner fa-spin text-white"></i> : 'Register'}
+      </button>
+
+
+    </form>
+
+    </div>
+   </div>
+   
+   
+   
+   
+   </>
+ 
+  )
+}
+
+export default Register
