@@ -1,5 +1,5 @@
 import axios from 'axios';
-import React, { createContext,  useEffect, useState } from 'react'
+import { jwtDecode } from 'jwt-decode';import React, { createContext,  useEffect, useState } from 'react'
 export const Authcontext = createContext()
 
 
@@ -8,11 +8,12 @@ const Authcontextprovider = ({children}) => {
   const [token , setToken] = useState(null);
   const [isloding , setIsloding] = useState(localStorage.getItem('token') !== null);
   const [userData , setUserData] = useState(null)
+  const [userid , setUserid] = useState(null)
 
   
   useEffect(function(){
 
-    if(localStorage.getItem('token') !== null){
+    if(localStorage.getItem('token') ){
       setToken(localStorage.getItem('token'))
     }
 
@@ -20,6 +21,15 @@ const Authcontextprovider = ({children}) => {
   
 
 
+
+
+useEffect(() => {
+    if(localStorage.getItem('token') !== null){
+      const {user} = jwtDecode(localStorage.getItem('token'))
+      console.log(user, "userdata from authcontext");
+      setUserid(user)
+    }
+} , [token])
 
 
   function logOuyt(){
@@ -58,7 +68,7 @@ useEffect(() => {
 
 
   return (
-    <Authcontext.Provider value={{token , saveToken , logOuyt , isloding , userData}}>
+    <Authcontext.Provider value={{token , saveToken , logOuyt , isloding , userData , userid}}>
 
       {children}
     </Authcontext.Provider>

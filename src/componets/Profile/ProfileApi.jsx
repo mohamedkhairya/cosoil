@@ -1,16 +1,49 @@
-import React, {useRef , useState} from 'react'
+import React, {useContext, useRef , useState} from 'react'
+import { Authcontext } from '../Authcontext/Authcontextprovider';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import axios from 'axios';
 
 
 
 
-const ProfileApi = ({ post }) => {
+const ProfileApi = ({ post}) => {
 
     const menuRef = useRef();
       const [openMenu, setOpenMenu] = useState(false); 
     
   
-
+          const { userData } = useContext(Authcontext);
+    
+   const currentUserId = userData?._id; 
+  const postOwnerId = post?.user?._id || post?.user;
  
+     function deletMyposts(){
+   return  axios.delete(`https://route-posts.routemisr.com/posts/${post?.id}`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
+      });
+
+      }
+
+      const Query = useQueryClient (); 
+
+      const {isPending, mutate } = useMutation({
+        mutationFn: deletMyposts,
+        onSuccess: () =>{
+            toast.success("Post deleted successfully!");
+            Query.invalidateQueries({queryKey : ['profile-posts']})
+        }, 
+        onError: () => {
+            toast.error("Failed to delete post. Please try again.");
+        }, 
+        onSettled: () => {
+
+        },
+
+
+      }); 
 
   return (
     <>
@@ -33,7 +66,8 @@ const ProfileApi = ({ post }) => {
           </div>
 
         {/* Dropdown Menu for ⋯ */}
-        <div className="relative" ref={menuRef}>
+        {currentUserId === postOwnerId && (
+         <div className="relative" ref={menuRef}>
           <div
             onClick={() => setOpenMenu(!openMenu)}
             className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-200 cursor-pointer transition duration-200"
@@ -45,12 +79,23 @@ const ProfileApi = ({ post }) => {
               <button className="w-full text-left px-4 py-2 cursor-pointer rounded-2xl hover:bg-gray-100 text-sm flex items-center gap-2" onClick={() => { console.log("Update clicked for post:", post?.id); setOpenMenu(false); }}>
                 ✏️ Update
               </button>
-              <button className="w-full text-left px-4 py-2 rounded-2xl cursor-pointer hover:bg-red-100 text-red-600 text-sm flex items-center gap-2" onClick={() => { console.log("Delete clicked for post:", post?.id); setOpenMenu(false); }}>
-                🗑 Delete
+              <button 
+              onClick={() => { mutate(); }}
+              className="w-full text-left px-4 py-2 rounded-2xl cursor-pointer hover:bg-red-100 text-red-600 text-sm flex items-center gap-2">
+                
+
+                  {isPending ? (
+                        <i className="fa-solid fa-spinner fa-spin"></i>
+                      ) : (
+                        <i className="fa-solid fa-trash"></i>
+                      )}
+                      {isPending ? "Deleting..." : "Delete"}
               </button>
             </div>
           )}
         </div>
+        )}
+       
       </div>
         
           <p className="mb-3">{post?.body}</p>

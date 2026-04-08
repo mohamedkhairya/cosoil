@@ -47,7 +47,7 @@ const Caruetpost = () => {
           },
           onUploadProgress: (progressEvent) => {
             const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-            setUploadProgress(percent); // تحديث نسبة التحميل
+            setUploadProgress(percent);
           }
         }
       );
@@ -175,10 +175,10 @@ const Caruetpost = () => {
 
         <button
           onClick={handlePost}
-          disabled={!text && !imageFile} // 🔹 الزرار غير مفعل لو مفيش محتوى
+          disabled={!text && !imageFile} 
           className={`px-4 py-2 rounded-lg text-white ${
             !text && !imageFile
-              ? 'bg-gray-400 cursor-not-allowed' // لون مختلف للزرار غير مفعل
+              ? 'bg-gray-400 cursor-not-allowed' 
               : 'bg-blue-900 hover:bg-indigo-600'
           }`}
         >

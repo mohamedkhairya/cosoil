@@ -34,6 +34,7 @@ if (isError) return <h2 className="text-center mt-5">Error...</h2>;
   console.log(data, "profiledata");
 
 
+ 
 
 
   return (

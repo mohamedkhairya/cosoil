@@ -4,7 +4,6 @@ import Feedpost from '../../feedpost/Feedpost';
 import axios from 'axios';
 import { useQuery } from "@tanstack/react-query";
 import Mypost from '../Mypost/Mypost';
-import { Authcontext } from '../../../Authcontext/Authcontextprovider';
 
 const Feed = () => {
 
@@ -21,7 +20,6 @@ const Feed = () => {
       }
     );
   }
-  
   
 
   const { data, isLoading, isError } = useQuery({
